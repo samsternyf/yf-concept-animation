@@ -36,6 +36,7 @@ export default function Home() {
             title: "HMD GLOBAL",
             body: "Display ads and social media assets",
             side: "right",
+            loading: "eager",
         },
         {
             image: "/uni.webp",
@@ -43,7 +44,25 @@ export default function Home() {
             body: "An innovative and engaging virtual graduation experience",
         },
     ];
+    const bubbleItems = [
+        { size: 210, top: "9%", offset: -260, drift: 0, opacity: 0.86 },
+        { size: 132, top: "24%", offset: 300, drift: 18, opacity: 0.48 },
+        { size: 288, top: "43%", offset: 820, drift: -12, opacity: 0.95 },
+        { size: 168, top: "66%", offset: 1280, drift: 28, opacity: 0.62 },
+        { size: 238, top: "79%", offset: 1760, drift: -22, opacity: 0.9 },
+        { size: 118, top: "14%", offset: 2240, drift: 14, opacity: 0.42 },
+        { size: 262, top: "31%", offset: 2780, drift: -18, opacity: 0.92 },
+        { size: 154, top: "52%", offset: 3320, drift: 24, opacity: 0.56 },
+        { size: 312, top: "72%", offset: 3900, drift: -10, opacity: 0.96 },
+        { size: 126, top: "84%", offset: 4480, drift: 20, opacity: 0.44 },
+        { size: 196, top: "5%", offset: 5060, drift: -24, opacity: 0.74 },
+        { size: 146, top: "39%", offset: 5680, drift: 16, opacity: 0.52 },
+        { size: 248, top: "61%", offset: 6340, drift: -16, opacity: 0.88 },
+    ];
+    const mainRef = useRef(null);
     const lightRaysRef = useRef(null);
+    const bubbleLayerRef = useRef(null);
+    const currysLogoRef = useRef(null);
     const navRef = useRef(null);
     const topLogoRef = useRef(null);
     const wordmarkRef = useRef(null);
@@ -62,6 +81,7 @@ export default function Home() {
     const introBodyRef = useRef(null);
     const introContentRef = useRef(null);
     const scrollCueRef = useRef(null);
+    const scrollLabelRef = useRef(null);
     const scrollArrowRef = useRef(null);
 
     useGSAP(() => {
@@ -96,6 +116,22 @@ export default function Home() {
             "[data-case-text]",
             introSectionRef.current,
         );
+        const bubbleElements = gsap.utils.toArray(
+            "[data-bubble]",
+            bubbleLayerRef.current,
+        );
+        const bubbleFloatTweens = gsap.utils
+            .toArray("[data-bubble-float]", bubbleLayerRef.current)
+            .map((bubble, index) =>
+                gsap.to(bubble, {
+                    y: index % 2 === 0 ? -18 : 18,
+                    rotation: index % 2 === 0 ? 2.5 : -2.5,
+                    duration: 3.8 + index * 0.45,
+                    ease: "sine.inOut",
+                    repeat: -1,
+                    yoyo: true,
+                }),
+            );
         const getWordmarkCollapseTravel = () => {
             const wordmarkBounds = wordmarkRef.current.getBoundingClientRect();
             const yellowBounds =
@@ -150,7 +186,7 @@ export default function Home() {
             scrollTrigger: {
                 trigger: introSectionRef.current,
                 start: "top top",
-                end: "+=860%",
+                end: "+=1380%",
                 scrub: 1,
                 pin: true,
                 anticipatePin: 1,
@@ -332,6 +368,7 @@ export default function Home() {
         caseStudyElements.forEach((caseStudy, index) => {
             const caseText = caseTextElements[index];
             const isRightAligned = caseStudies[index]?.side === "right";
+            const isLastCaseStudy = index === caseStudyElements.length - 1;
             const textExitX = isRightAligned ? 360 : -360;
             const enterLabel = `caseStudyIn-${index}`;
             const enterPosition = index === 0 ? "+=0.45" : "-=0.65";
@@ -408,6 +445,88 @@ export default function Home() {
                     },
                     `${enterLabel}-exit`,
                 );
+
+            if (isLastCaseStudy) {
+                introScrollTimeline.to(
+                    mainRef.current,
+                    {
+                        "--background-gradient-stop": "-24%",
+                        duration: 3.4,
+                        ease: "sine.inOut",
+                    },
+                    `${enterLabel}-exit`,
+                );
+                introScrollTimeline.to(
+                    [
+                        navRef.current,
+                        scrollCueRef.current,
+                        scrollLabelRef.current,
+                    ],
+                    {
+                        color: "#4c12a1",
+                        duration: 3.4,
+                        ease: "sine.inOut",
+                    },
+                    `${enterLabel}-exit`,
+                );
+                introScrollTimeline.to(
+                    scrollArrowRef.current,
+                    {
+                        backgroundColor: "#4c12a1",
+                        duration: 3.4,
+                        ease: "sine.inOut",
+                    },
+                    `${enterLabel}-exit`,
+                );
+                introScrollTimeline.to(
+                    bubbleLayerRef.current,
+                    {
+                        opacity: 1,
+                        duration: 0.45,
+                        ease: "power1.out",
+                    },
+                    `${enterLabel}-exit+=1.35`,
+                );
+                introScrollTimeline.fromTo(
+                    currysLogoRef.current,
+                    {
+                        opacity: 0,
+                        scale: 0.88,
+                        xPercent: -50,
+                        yPercent: -50,
+                        y: 18,
+                    },
+                    {
+                        opacity: 1,
+                        scale: 1,
+                        xPercent: -50,
+                        yPercent: -50,
+                        y: 0,
+                        duration: 1.8,
+                        ease: "sine.inOut",
+                    },
+                    `${enterLabel}-exit+=3.35`,
+                );
+                bubbleElements.forEach((bubble, bubbleIndex) => {
+                    const bubbleItem = bubbleItems[bubbleIndex];
+
+                    introScrollTimeline.fromTo(
+                        bubble,
+                        {
+                            x: () =>
+                                window.innerWidth +
+                                bubbleItem.size +
+                                bubbleItem.offset,
+                        },
+                        {
+                            x: () => -bubbleItem.size * 1.6,
+                            duration: 4.8 + bubbleItem.offset / 1800,
+                            ease: "none",
+                        },
+                        `${enterLabel}-exit+=${1.45 + bubbleIndex * 0.2}`,
+                    );
+                });
+            }
         });
 
         timeline
@@ -574,6 +693,7 @@ export default function Home() {
             introScrollTimeline.kill();
             wordmarkScrollTimeline.scrollTrigger?.kill();
             wordmarkScrollTimeline.kill();
+            bubbleFloatTweens.forEach((tween) => tween.kill());
             scrollCueLoop.kill();
             timeline.kill();
             document.body.style.overflow = originalBodyOverflow;
@@ -581,7 +701,15 @@ export default function Home() {
     }, []);
 
     return (
-        <main className="relative w-full overflow-x-hidden bg-background text-brand">
+        <main
+            ref={mainRef}
+            className="relative w-full overflow-x-hidden bg-background text-brand"
+            style={{
+                "--background-gradient-stop": "220%",
+                backgroundImage:
+                    "linear-gradient(to bottom right, #1d1d1b 0%, #1d1d1b calc(var(--background-gradient-stop) - 118%), #5a457a calc(var(--background-gradient-stop) - 76%), #9b83d1 calc(var(--background-gradient-stop) - 42%), #cfc8f7 var(--background-gradient-stop), #cfc8f7 100%)",
+            }}
+        >
             <div
                 ref={lightRaysRef}
                 className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[185vh] opacity-0"
@@ -605,6 +733,61 @@ export default function Home() {
                     mouseInfluence={0}
                     noiseAmount={0.04}
                     distortion={0.025}
+                />
+            </div>
+            <div
+                ref={bubbleLayerRef}
+                className="pointer-events-none fixed inset-0 z-[1] overflow-hidden opacity-0"
+                aria-hidden="true"
+            >
+                {bubbleItems.map((bubble, index) => (
+                    <div
+                        key={`purple-bubble-${index}`}
+                        data-bubble
+                        className="absolute left-0 will-change-transform"
+                        style={{
+                            top: bubble.top,
+                            width: bubble.size,
+                            height: bubble.size,
+                            opacity: bubble.opacity,
+                            transform: `translateX(calc(100vw + ${
+                                bubble.size + bubble.offset
+                            }px))`,
+                        }}
+                    >
+                        <div
+                            data-bubble-float
+                            className="h-full w-full will-change-transform"
+                            style={{
+                                transform: `translateY(${bubble.drift}px)`,
+                            }}
+                        >
+                            <Image
+                                src="/purple-bubble.svg"
+                                width={320}
+                                height={320}
+                                alt=""
+                                loading="eager"
+                                draggable={false}
+                                className="h-full w-full select-none"
+                            />
+                        </div>
+                    </div>
+                ))}
+            </div>
+            <div
+                ref={currysLogoRef}
+                className="pointer-events-none fixed left-1/2 top-1/2 z-[2] w-[clamp(11rem,22vw,21rem)] opacity-0"
+                aria-hidden="true"
+            >
+                <Image
+                    src="/currys-logo.svg"
+                    width={800}
+                    height={800}
+                    alt=""
+                    loading="eager"
+                    draggable={false}
+                    className="h-auto w-full select-none"
                 />
             </div>
             <nav
@@ -736,7 +919,10 @@ export default function Home() {
                 className="pointer-events-none fixed bottom-8 left-1/2 z-40 flex -translate-x-1/2 translate-y-3 flex-col items-center gap-3 opacity-0"
                 aria-hidden="true"
             >
-                <span className="text-xs font-thin uppercase leading-none tracking-[0.42em] text-brand">
+                <span
+                    ref={scrollLabelRef}
+                    className="text-xs font-thin uppercase leading-none tracking-[0.42em] text-brand"
+                >
                     SCROLL
                 </span>
                 <span
