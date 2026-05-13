@@ -51,6 +51,12 @@ export default function Home() {
     const topLogoRef = useRef(null);
     const wordmarkRef = useRef(null);
     const wordmarkTextRef = useRef(null);
+    const yellowWordRef = useRef(null);
+    const yellowInitialRef = useRef(null);
+    const yellowRestRef = useRef(null);
+    const fishWordRef = useRef(null);
+    const fishInitialRef = useRef(null);
+    const fishRestRef = useRef(null);
     const wordmarkDotRef = useRef(null);
     const wordmarkDotCoverRef = useRef(null);
     const statementRef = useRef(null);
@@ -96,20 +102,51 @@ export default function Home() {
             "[data-case-text]",
             introSectionRef.current,
         );
-        const getDotLogoTravel = () => {
+        const getWordmarkCollapseTravel = () => {
+            const wordmarkBounds = wordmarkRef.current.getBoundingClientRect();
+            const yellowBounds =
+                yellowInitialRef.current.getBoundingClientRect();
+            const yellowRestBounds =
+                yellowRestRef.current.getBoundingClientRect();
+            const fishBounds = fishInitialRef.current.getBoundingClientRect();
+            const fishRestBounds =
+                fishRestRef.current.getBoundingClientRect();
             const dotBounds = wordmarkDotRef.current.getBoundingClientRect();
-            const logoBounds = topLogoRef.current.getBoundingClientRect();
+            const targetPairLeft =
+                wordmarkBounds.left +
+                wordmarkBounds.width / 2 -
+                (yellowBounds.width + fishBounds.width) / 2;
+            const targetPairCenterX =
+                targetPairLeft + (yellowBounds.width + fishBounds.width) / 2;
+            const targetPairCenterY =
+                (yellowBounds.top +
+                    yellowBounds.height / 2 +
+                    fishBounds.top +
+                    fishBounds.height / 2) /
+                2;
 
             return {
-                x:
-                    logoBounds.left +
-                    logoBounds.width / 2 -
+                yellowWordX: targetPairLeft - yellowBounds.left,
+                fishWordX:
+                    targetPairLeft + yellowBounds.width - fishBounds.left,
+                dotX:
+                    targetPairCenterX -
                     (dotBounds.left + dotBounds.width / 2),
-                y:
-                    logoBounds.top +
-                    logoBounds.height / 2 -
-                    (dotBounds.top + dotBounds.height / 2),
-                scale: (logoBounds.width * 0.78) / dotBounds.width,
+                dotY:
+                    targetPairCenterY -
+                    (dotBounds.top + dotBounds.height / 2) -
+                    yellowBounds.height * 0.045,
+                dotScale:
+                    ((yellowBounds.width + fishBounds.width) * 1.78) /
+                    dotBounds.width,
+                yellowRestX:
+                    yellowBounds.left +
+                    yellowBounds.width / 2 -
+                    (yellowRestBounds.left + yellowRestBounds.width / 2),
+                fishRestX:
+                    fishBounds.left +
+                    fishBounds.width / 2 -
+                    (fishRestBounds.left + fishRestBounds.width / 2),
             };
         };
 
@@ -137,37 +174,113 @@ export default function Home() {
 
         wordmarkScrollTimeline
             .to(
-                wordmarkTextRef.current,
+                lightRaysRef.current,
                 {
+                    yPercent: -18,
                     opacity: 0,
-                    y: -18,
-                    duration: 0.35,
-                    ease: "power1.out",
+                    duration: 0.74,
+                    ease: "power2.inOut",
+                },
+                0,
+            )
+            .to(
+                yellowRestRef.current,
+                {
+                    x: () => getWordmarkCollapseTravel().yellowRestX,
+                    opacity: 0,
+                    duration: 0.32,
+                    ease: "power3.in",
+                },
+                0,
+            )
+            .to(
+                fishRestRef.current,
+                {
+                    x: () => getWordmarkCollapseTravel().fishRestX,
+                    opacity: 0,
+                    duration: 0.32,
+                    ease: "power3.in",
+                },
+                0,
+            )
+            .to(
+                yellowWordRef.current,
+                {
+                    x: () => getWordmarkCollapseTravel().yellowWordX,
+                    duration: 0.58,
+                    ease: "power2.inOut",
+                },
+                0,
+            )
+            .to(
+                fishWordRef.current,
+                {
+                    x: () => getWordmarkCollapseTravel().fishWordX,
+                    duration: 0.58,
+                    ease: "power2.inOut",
                 },
                 0,
             )
             .to(
                 wordmarkDotRef.current,
                 {
-                    x: () => getDotLogoTravel().x,
-                    y: () => getDotLogoTravel().y,
-                    scale: () => getDotLogoTravel().scale,
-                    duration: 0.72,
-                    ease: "none",
+                    x: () => getWordmarkCollapseTravel().dotX,
+                    y: () => getWordmarkCollapseTravel().dotY,
+                    scale: () => getWordmarkCollapseTravel().dotScale,
+                    duration: 0.58,
+                    ease: "power2.inOut",
                 },
-                0.28,
+                0,
             )
             .to(
-                wordmarkDotCoverRef.current,
+                [yellowInitialRef.current, fishInitialRef.current],
+                {
+                    color: "#1d1d1b",
+                    duration: 0.16,
+                    ease: "power1.out",
+                },
+                0.42,
+            )
+            .to(
+                wordmarkDotRef.current,
+                {
+                    scale: 0.001,
+                    duration: 0.62,
+                    ease: "power3.in",
+                },
+                0.62,
+            )
+            .to(
+                [yellowInitialRef.current, fishInitialRef.current],
                 {
                     opacity: 0,
-                    duration: 0.08,
-                    ease: "power2.out",
+                    duration: 0.12,
+                    ease: "power1.out",
                 },
-                0.96,
+                1.24,
             );
 
         introScrollTimeline
+            .to({}, { duration: 0.25 })
+            .add("introCopyIn")
+            .fromTo(
+                topLogoRef.current,
+                {
+                    opacity: 0,
+                    x: -12,
+                    y: -12,
+                    scale: 0.78,
+                },
+                {
+                    opacity: 1,
+                    x: 0,
+                    y: 0,
+                    scale: 1,
+                    duration: 1,
+                    ease: "power3.out",
+                },
+                "introCopyIn",
+            )
             .fromTo(
                 introWords,
                 {
@@ -181,6 +294,7 @@ export default function Home() {
                     duration: 1,
                     ease: "power3.out",
                 },
+                "introCopyIn",
             )
             .fromTo(
                 introBodyRef.current,
@@ -438,16 +552,6 @@ export default function Home() {
             "navIn",
         );
 
-        timeline.to(
-            topLogoRef.current,
-            {
-                opacity: 1,
-                duration: 0.6,
-                ease: "power2.out",
-            },
-            "navIn",
-        );
-
         timeline.fromTo(
             wordmarkRef.current,
             {
@@ -609,9 +713,21 @@ export default function Home() {
             <div
                 ref={topLogoRef}
                 className="pointer-events-auto fixed top-8 left-8 z-50 h-16 w-16"
-                style={{ opacity: 0 }}
+                style={{
+                    opacity: 0,
+                    transform: "translate(-12px, -12px) scale(0.78)",
+                }}
                 aria-hidden="true"
             >
+                <Image
+                    src="/yf-logo-white.png"
+                    width={64}
+                    height={64}
+                    alt=""
+                    loading="eager"
+                    draggable={false}
+                    className="h-full w-full select-none"
+                />
                 <span className="sr-only">Yellow Fish</span>
             </div>
             <div
@@ -620,12 +736,50 @@ export default function Home() {
             >
                 <div
                     ref={wordmarkRef}
-                    className="flex items-end gap-[0.11em] whitespace-nowrap text-[clamp(3.4rem,11vw,10.5rem)] font-[600] uppercase leading-none opacity-0"
+                    className="relative flex items-end gap-[0.11em] whitespace-nowrap text-[clamp(3.4rem,11vw,10.5rem)] font-[600] uppercase leading-none opacity-0"
                 >
-                    <span ref={wordmarkTextRef}>YELLOW FISH</span>
+                    <span
+                        ref={wordmarkTextRef}
+                        className="relative z-10 inline-flex items-baseline gap-[0.22em]"
+                    >
+                        <span
+                            ref={yellowWordRef}
+                            className="inline-flex items-baseline"
+                        >
+                            <span
+                                ref={yellowInitialRef}
+                                className="inline-block origin-center will-change-transform"
+                            >
+                                Y
+                            </span>
+                            <span
+                                ref={yellowRestRef}
+                                className="inline-block will-change-transform"
+                            >
+                                ELLOW
+                            </span>
+                        </span>
+                        <span
+                            ref={fishWordRef}
+                            className="inline-flex items-baseline"
+                        >
+                            <span
+                                ref={fishInitialRef}
+                                className="inline-block origin-center will-change-transform"
+                            >
+                                F
+                            </span>
+                            <span
+                                ref={fishRestRef}
+                                className="inline-block will-change-transform"
+                            >
+                                ISH
+                            </span>
+                        </span>
+                    </span>
                     <span
                         ref={wordmarkDotRef}
-                        className="relative -ml-[0.055em] mb-[0.105em] inline-flex aspect-square w-[0.32em] shrink-0 origin-center items-center justify-center overflow-hidden rounded-full"
+                        className="relative z-0 -ml-[0.055em] mb-[0.105em] inline-flex aspect-square w-[0.32em] shrink-0 origin-center items-center justify-center overflow-hidden rounded-full"
                     >
                         <Image
                             src="/yf-logo-white.png"
