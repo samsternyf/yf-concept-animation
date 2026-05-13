@@ -49,6 +49,10 @@ export default function Home() {
     const lightRaysRef = useRef(null);
     const navRef = useRef(null);
     const topLogoRef = useRef(null);
+    const wordmarkRef = useRef(null);
+    const wordmarkTextRef = useRef(null);
+    const wordmarkDotRef = useRef(null);
+    const wordmarkDotCoverRef = useRef(null);
     const statementRef = useRef(null);
     const revealRef = useRef(null);
     const lineRef = useRef(null);
@@ -92,6 +96,22 @@ export default function Home() {
             "[data-case-text]",
             introSectionRef.current,
         );
+        const getDotLogoTravel = () => {
+            const dotBounds = wordmarkDotRef.current.getBoundingClientRect();
+            const logoBounds = topLogoRef.current.getBoundingClientRect();
+
+            return {
+                x:
+                    logoBounds.left +
+                    logoBounds.width / 2 -
+                    (dotBounds.left + dotBounds.width / 2),
+                y:
+                    logoBounds.top +
+                    logoBounds.height / 2 -
+                    (dotBounds.top + dotBounds.height / 2),
+                scale: (logoBounds.width * 0.78) / dotBounds.width,
+            };
+        };
 
         document.body.style.overflow = "hidden";
 
@@ -105,6 +125,47 @@ export default function Home() {
                 anticipatePin: 1,
             },
         });
+        const wordmarkScrollTimeline = gsap.timeline({
+            scrollTrigger: {
+                trigger: introSectionRef.current,
+                start: "top bottom",
+                end: "top top",
+                scrub: 1,
+                invalidateOnRefresh: true,
+            },
+        });
+
+        wordmarkScrollTimeline
+            .to(
+                wordmarkTextRef.current,
+                {
+                    opacity: 0,
+                    y: -18,
+                    duration: 0.35,
+                    ease: "power1.out",
+                },
+                0,
+            )
+            .to(
+                wordmarkDotRef.current,
+                {
+                    x: () => getDotLogoTravel().x,
+                    y: () => getDotLogoTravel().y,
+                    scale: () => getDotLogoTravel().scale,
+                    duration: 0.72,
+                    ease: "none",
+                },
+                0.28,
+            )
+            .to(
+                wordmarkDotCoverRef.current,
+                {
+                    opacity: 0,
+                    duration: 0.08,
+                    ease: "power2.out",
+                },
+                0.96,
+            );
 
         introScrollTimeline
             .fromTo(
@@ -298,20 +359,29 @@ export default function Home() {
             .set(mainRef.current, {
                 backgroundColor: "var(--background)",
             })
-            .to(lightRaysRef.current, {
-                opacity: 1,
-                duration: 2,
-                ease: "power2.out",
-            })
-            .set(statementRef.current, {
-                opacity: 1,
-            });
+            .add("raysIn")
+            .to(
+                lightRaysRef.current,
+                {
+                    opacity: 1,
+                    duration: 1.2,
+                    ease: "power2.out",
+                },
+                "raysIn",
+            )
+            .set(
+                statementRef.current,
+                {
+                    opacity: 1,
+                },
+                "raysIn+=0.35",
+            );
 
-        const wordExitDuration = 0.34;
+        const wordExitDuration = 0.26;
 
         statementElements.forEach((word, index) => {
             const enterPosition =
-                index === 0 ? undefined : `-=${wordExitDuration - 0.14}`;
+                index === 0 ? undefined : `-=${wordExitDuration - 0.1}`;
             const isLastWord = index === statementElements.length - 1;
 
             timeline.fromTo(
@@ -321,7 +391,7 @@ export default function Home() {
                 },
                 {
                     yPercent: 0,
-                    duration: 0.34,
+                    duration: 0.28,
                     ease: "power2.out",
                 },
                 enterPosition,
@@ -337,13 +407,13 @@ export default function Home() {
                         letters,
                         {
                             opacity: 0,
-                            duration: 0.18,
+                            duration: 0.16,
                             ease: "power1.out",
-                            stagger: 0.03,
+                            stagger: 0.022,
                         },
-                        "+=0.68",
+                        "+=0.48",
                     )
-                    .add("navIn", "-=0.42");
+                    .add("navIn", "-=0.32");
 
                 return;
             }
@@ -355,7 +425,7 @@ export default function Home() {
                     duration: wordExitDuration,
                     ease: "power2.in",
                 },
-                "+=0.68",
+                "+=0.48",
             );
         });
 
@@ -376,6 +446,21 @@ export default function Home() {
                 ease: "power2.out",
             },
             "navIn",
+        );
+
+        timeline.fromTo(
+            wordmarkRef.current,
+            {
+                opacity: 0,
+                y: 16,
+            },
+            {
+                opacity: 1,
+                y: 0,
+                duration: 0.72,
+                ease: "power2.out",
+            },
+            "navIn+=0.48",
         );
 
         timeline.to(
@@ -445,6 +530,8 @@ export default function Home() {
         return () => {
             introScrollTimeline.scrollTrigger?.kill();
             introScrollTimeline.kill();
+            wordmarkScrollTimeline.scrollTrigger?.kill();
+            wordmarkScrollTimeline.kill();
             scrollCueLoop.kill();
             timeline.kill();
             document.body.style.overflow = originalBodyOverflow;
@@ -521,17 +608,40 @@ export default function Home() {
             </nav>
             <div
                 ref={topLogoRef}
-                className="pointer-events-auto fixed top-8 left-8 z-50 w-16"
+                className="pointer-events-auto fixed top-8 left-8 z-50 h-16 w-16"
                 style={{ opacity: 0 }}
+                aria-hidden="true"
             >
-                <Image
-                    src="/yf-logo-white.png"
-                    width={64}
-                    height={64}
-                    alt="Yellow Fish"
-                    loading="eager"
-                    className="h-auto w-full"
-                />
+                <span className="sr-only">Yellow Fish</span>
+            </div>
+            <div
+                className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center text-white"
+                aria-hidden="true"
+            >
+                <div
+                    ref={wordmarkRef}
+                    className="flex items-end gap-[0.11em] whitespace-nowrap text-[clamp(3.4rem,11vw,10.5rem)] font-[600] uppercase leading-none opacity-0"
+                >
+                    <span ref={wordmarkTextRef}>YELLOW FISH</span>
+                    <span
+                        ref={wordmarkDotRef}
+                        className="relative -ml-[0.055em] mb-[0.105em] inline-flex aspect-square w-[0.32em] shrink-0 origin-center items-center justify-center overflow-hidden rounded-full"
+                    >
+                        <Image
+                            src="/yf-logo-white.png"
+                            width={64}
+                            height={64}
+                            alt=""
+                            loading="eager"
+                            draggable={false}
+                            className="h-full w-full select-none"
+                        />
+                        <span
+                            ref={wordmarkDotCoverRef}
+                            className="absolute inset-[11%] rounded-full bg-white"
+                        />
+                    </span>
+                </div>
             </div>
             <div
                 ref={scrollCueRef}
