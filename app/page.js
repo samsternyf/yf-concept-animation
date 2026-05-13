@@ -11,8 +11,6 @@ import LightRays from "./components/LightRays";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export default function Home() {
-    const logoSize = 190;
-    const introLogoScale = 0.72;
     const navItems = [
         { href: "/work", label: "Work" },
         { href: "/about", label: "About" },
@@ -45,7 +43,6 @@ export default function Home() {
             body: "An innovative and engaging virtual graduation experience",
         },
     ];
-    const mainRef = useRef(null);
     const lightRaysRef = useRef(null);
     const navRef = useRef(null);
     const topLogoRef = useRef(null);
@@ -60,9 +57,6 @@ export default function Home() {
     const wordmarkDotRef = useRef(null);
     const wordmarkDotCoverRef = useRef(null);
     const statementRef = useRef(null);
-    const revealRef = useRef(null);
-    const lineRef = useRef(null);
-    const logoRef = useRef(null);
     const introSectionRef = useRef(null);
     const introHeadlineRef = useRef(null);
     const introBodyRef = useRef(null);
@@ -417,62 +411,6 @@ export default function Home() {
         });
 
         timeline
-            .fromTo(
-                lineRef.current,
-                {
-                    scaleY: 0,
-                },
-                {
-                    scaleY: 1,
-                    duration: 0.6,
-                    ease: "power3.out",
-                },
-            )
-            .fromTo(
-                logoRef.current,
-                {
-                    x: -logoSize,
-                    rotation: -180,
-                    scale: introLogoScale,
-                },
-                {
-                    x: 0,
-                    rotation: 0,
-                    scale: introLogoScale,
-                    duration: 1,
-                    ease: "power3.out",
-                },
-            )
-            .set(lineRef.current, {
-                transformOrigin: "top",
-            })
-            .to(lineRef.current, {
-                scaleY: 0,
-                duration: 0.55,
-                ease: "power3.in",
-            })
-            .add("rush", "-=0.4")
-            .set(revealRef.current, {
-                overflow: "visible",
-            })
-            .set(lineRef.current, {
-                opacity: 0,
-            })
-            .to(
-                logoRef.current,
-                {
-                    scale: 140,
-                    duration: 1.35,
-                    ease: "power4.in",
-                },
-                "rush",
-            )
-            .set(logoRef.current, {
-                opacity: 0,
-            })
-            .set(mainRef.current, {
-                backgroundColor: "var(--background)",
-            })
             .add("raysIn")
             .to(
                 lightRaysRef.current,
@@ -643,11 +581,7 @@ export default function Home() {
     }, []);
 
     return (
-        <main
-            ref={mainRef}
-            className="relative w-full overflow-x-hidden bg-background text-brand"
-            style={{ backgroundColor: "#ffffff" }}
-        >
+        <main className="relative w-full overflow-x-hidden bg-background text-brand">
             <div
                 ref={lightRaysRef}
                 className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[185vh] opacity-0"
@@ -831,7 +765,7 @@ export default function Home() {
                         return (
                             <div
                                 key={word}
-                                className="absolute overflow-hidden leading-none"
+                                className="absolute overflow-hidden px-[0.04em] leading-none"
                             >
                                 <div
                                     data-statement-word
@@ -857,43 +791,6 @@ export default function Home() {
                         );
                     })}
                 </div>
-                <div
-                    className="relative"
-                    style={{ width: logoSize, height: logoSize }}
-                >
-                    <div
-                        ref={lineRef}
-                        className="absolute left-0 top-1/2 z-10 h-screen w-px bg-background"
-                        style={{
-                            transform: "translateY(-50%)",
-                            transformOrigin: "bottom",
-                        }}
-                    />
-                    <div
-                        ref={revealRef}
-                        className="pointer-events-none absolute left-0 top-0 overflow-hidden"
-                        style={{ width: logoSize, height: logoSize }}
-                    >
-                        <div
-                            ref={logoRef}
-                            className="pointer-events-none select-none"
-                            style={{
-                                transform: `translateX(-${logoSize}px) scale(${introLogoScale})`,
-                                transformOrigin: "center",
-                            }}
-                        >
-                            <Image
-                                src="/yf-logo.svg"
-                                width={logoSize}
-                                height={logoSize}
-                                alt="Yellow Fish logo"
-                                draggable={false}
-                                className="select-none"
-                                style={{ width: logoSize, height: logoSize }}
-                            />
-                        </div>
-                    </div>
-                </div>
             </section>
             <section
                 ref={introSectionRef}
@@ -903,12 +800,12 @@ export default function Home() {
                 <div ref={introContentRef} className="max-w-[1180px]">
                     <h1
                         ref={introHeadlineRef}
-                        className="text-5xl font-bold leading-[0.95] text-brand sm:text-7xl lg:text-8xl"
+                        className="text-5xl font-bold leading-[1.04] text-brand sm:text-7xl lg:text-8xl"
                     >
                         {introHeadline.split(" ").map((word, index) => (
                             <span
                                 key={`${word}-${index}`}
-                                className="mr-[0.2em] inline-block overflow-hidden pb-[0.08em]"
+                                className="mr-[0.2em] inline-block overflow-hidden pb-[0.16em]"
                             >
                                 <span data-intro-word className="inline-block">
                                     {word}
