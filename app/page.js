@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import LightRays from "./components/LightRays";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export default function Home() {
     const logoSize = 190;
@@ -21,6 +22,29 @@ export default function Home() {
         { href: "/services", label: "Services" },
     ];
     const statementWords = ["CREATING", "UNFORGETTABLE", "BRAND EXPERIENCES"];
+    const introHeadline =
+        "Hello, we’re Yellow Fish – a leading brand experience agency";
+    const introBody =
+        "As experiential marketing experts, we’re trusted by UK and international companies to tell their story, start conversations, connect products to people, build insight and deliver eye-catching content.";
+    const caseStudies = [
+        {
+            image: "/msrt.jpg",
+            title: "MS-RT",
+            body: "Building a global brand",
+            loading: "eager",
+        },
+        {
+            image: "/hmd.webp",
+            title: "HMD GLOBAL",
+            body: "Display ads and social media assets",
+            side: "right",
+        },
+        {
+            image: "/uni.webp",
+            title: "UNIVERSITY OF THE ARTS LONDON",
+            body: "An innovative and engaging virtual graduation experience",
+        },
+    ];
     const mainRef = useRef(null);
     const lightRaysRef = useRef(null);
     const navRef = useRef(null);
@@ -29,9 +53,25 @@ export default function Home() {
     const revealRef = useRef(null);
     const lineRef = useRef(null);
     const logoRef = useRef(null);
+    const introSectionRef = useRef(null);
+    const introHeadlineRef = useRef(null);
+    const introBodyRef = useRef(null);
+    const introContentRef = useRef(null);
+    const scrollCueRef = useRef(null);
+    const scrollArrowRef = useRef(null);
 
     useGSAP(() => {
+        const originalBodyOverflow = document.body.style.overflow;
+        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
         const timeline = gsap.timeline();
+        const scrollCueLoop = gsap.to(scrollArrowRef.current, {
+            y: 8,
+            duration: 0.9,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+            paused: true,
+        });
         const navElements = gsap.utils.toArray(
             "[data-nav-item]",
             navRef.current,
@@ -40,6 +80,166 @@ export default function Home() {
             "[data-statement-word]",
             statementRef.current,
         );
+        const introWords = gsap.utils.toArray(
+            "[data-intro-word]",
+            introHeadlineRef.current,
+        );
+        const caseStudyElements = gsap.utils.toArray(
+            "[data-case-study]",
+            introSectionRef.current,
+        );
+        const caseTextElements = gsap.utils.toArray(
+            "[data-case-text]",
+            introSectionRef.current,
+        );
+
+        document.body.style.overflow = "hidden";
+
+        const introScrollTimeline = gsap.timeline({
+            scrollTrigger: {
+                trigger: introSectionRef.current,
+                start: "top top",
+                end: "+=860%",
+                scrub: 1,
+                pin: true,
+                anticipatePin: 1,
+            },
+        });
+
+        introScrollTimeline
+            .fromTo(
+                introWords,
+                {
+                    yPercent: 120,
+                    opacity: 0,
+                },
+                {
+                    yPercent: 0,
+                    opacity: 1,
+                    stagger: 0.08,
+                    duration: 1,
+                    ease: "power3.out",
+                },
+            )
+            .fromTo(
+                introBodyRef.current,
+                {
+                    y: 52,
+                    opacity: 0,
+                },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.9,
+                    ease: "power2.out",
+                },
+                "-=0.35",
+            )
+            .to(
+                introWords,
+                {
+                    yPercent: -120,
+                    opacity: 0,
+                    stagger: 0.06,
+                    duration: 1.15,
+                    ease: "power3.in",
+                },
+                "+=0.35",
+            )
+            .to(
+                introBodyRef.current,
+                {
+                    y: -52,
+                    opacity: 0,
+                    duration: 1,
+                    ease: "power2.in",
+                },
+                "-=0.55",
+            )
+            .set(introContentRef.current, {
+                pointerEvents: "none",
+            });
+
+        caseStudyElements.forEach((caseStudy, index) => {
+            const caseText = caseTextElements[index];
+            const isRightAligned = caseStudies[index]?.side === "right";
+            const textExitX = isRightAligned ? 360 : -360;
+            const enterLabel = `caseStudyIn-${index}`;
+            const enterPosition = index === 0 ? "+=0.45" : "-=0.65";
+
+            introScrollTimeline
+                .add(enterLabel, enterPosition)
+                .fromTo(
+                    caseStudy,
+                    {
+                        yPercent: -12,
+                        scale: 0.45,
+                        opacity: 0,
+                    },
+                    {
+                        yPercent: -50,
+                        scale: 1,
+                        duration: 2.4,
+                        ease: "power2.out",
+                    },
+                    enterLabel,
+                )
+                .to(
+                    caseStudy,
+                    {
+                        opacity: 0.28,
+                        duration: 1.75,
+                        ease: "none",
+                    },
+                    enterLabel,
+                )
+                .to(
+                    caseStudy,
+                    {
+                        opacity: 1,
+                        duration: 0.65,
+                        ease: "power3.in",
+                    },
+                    `${enterLabel}+=1.75`,
+                )
+                .fromTo(
+                    caseText,
+                    {
+                        x: isRightAligned ? 36 : -36,
+                        opacity: 0,
+                    },
+                    {
+                        x: 0,
+                        opacity: 1,
+                        duration: 0.9,
+                        ease: "power3.out",
+                    },
+                    `${enterLabel}+=2`,
+                )
+                .add(`${enterLabel}-exit`, "+=0.45")
+                .to(
+                    caseStudy,
+                    {
+                        x: textExitX,
+                        scale: 1.45,
+                        opacity: 0,
+                        duration: 2.1,
+                        ease: "power1.inOut",
+                    },
+                    `${enterLabel}-exit`,
+                )
+                .to(
+                    caseText,
+                    {
+                        x: textExitX,
+                        scale: 10,
+                        opacity: 0,
+                        duration: 2.1,
+                        ease: "power1.inOut",
+                    },
+                    `${enterLabel}-exit`,
+                );
+        });
 
         timeline
             .fromTo(
@@ -87,7 +287,7 @@ export default function Home() {
                 logoRef.current,
                 {
                     scale: 140,
-                    duration: 2.2,
+                    duration: 1.35,
                     ease: "power4.in",
                 },
                 "rush",
@@ -178,6 +378,23 @@ export default function Home() {
             "navIn",
         );
 
+        timeline.to(
+            scrollCueRef.current,
+            {
+                opacity: 1,
+                y: 0,
+                duration: 0.5,
+                ease: "power2.out",
+                onComplete: () => scrollCueLoop.play(),
+            },
+            "navIn+=0.25",
+        );
+
+        timeline.eventCallback("onComplete", () => {
+            document.body.style.overflow = originalBodyOverflow;
+            ScrollTrigger.refresh();
+        });
+
         navElements.forEach((item) => {
             const characters = gsap.utils.shuffle(
                 gsap.utils.toArray("[data-nav-character]", item),
@@ -224,17 +441,31 @@ export default function Home() {
                     );
             });
         });
+
+        return () => {
+            introScrollTimeline.scrollTrigger?.kill();
+            introScrollTimeline.kill();
+            scrollCueLoop.kill();
+            timeline.kill();
+            document.body.style.overflow = originalBodyOverflow;
+        };
     }, []);
 
     return (
         <main
             ref={mainRef}
-            className="relative flex flex-1 min-h-screen w-full items-center justify-center overflow-hidden"
+            className="relative w-full overflow-x-hidden bg-background text-brand"
             style={{ backgroundColor: "#ffffff" }}
         >
             <div
                 ref={lightRaysRef}
-                className="pointer-events-none absolute inset-0 z-0 opacity-0"
+                className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[185vh] opacity-0"
+                style={{
+                    maskImage:
+                        "linear-gradient(to bottom, #000 0%, #000 56%, rgba(0,0,0,0.55) 76%, transparent 100%)",
+                    WebkitMaskImage:
+                        "linear-gradient(to bottom, #000 0%, #000 56%, rgba(0,0,0,0.55) 76%, transparent 100%)",
+                }}
                 aria-hidden="true"
             >
                 <LightRays
@@ -242,8 +473,8 @@ export default function Home() {
                     raysColor="#feb72b"
                     raysSpeed={0.35}
                     lightSpread={0.75}
-                    rayLength={1.35}
-                    fadeDistance={0.9}
+                    rayLength={1.55}
+                    fadeDistance={0.95}
                     saturation={0.65}
                     followMouse={false}
                     mouseInfluence={0}
@@ -253,7 +484,7 @@ export default function Home() {
             </div>
             <nav
                 ref={navRef}
-                className="absolute top-8 right-8 z-20 flex flex-col items-end gap-1 text-right text-brand"
+                className="pointer-events-auto fixed top-8 right-8 z-50 flex flex-col items-end gap-1 text-right text-brand"
                 style={{ opacity: 0, transform: "translateY(-12px)" }}
                 aria-label="Primary navigation"
             >
@@ -262,7 +493,7 @@ export default function Home() {
                         key={item.href}
                         href={item.href}
                         data-nav-item
-                        className="text-4xl font-thin uppercase leading-none tracking-[-0.04em] transition-[letter-spacing,color,opacity] duration-300 ease-out hover:tracking-[0.03em] hover:text-white hover:opacity-70"
+                        className="text-2xl font-thin uppercase leading-none tracking-[-0.04em] transition-[letter-spacing,color,opacity] duration-300 ease-out hover:tracking-[0.03em] hover:text-white hover:opacity-70"
                         aria-label={item.label}
                     >
                         <span aria-hidden="true">
@@ -290,7 +521,7 @@ export default function Home() {
             </nav>
             <div
                 ref={topLogoRef}
-                className="absolute top-8 left-8 z-20 w-16"
+                className="pointer-events-auto fixed top-8 left-8 z-50 w-16"
                 style={{ opacity: 0 }}
             >
                 <Image
@@ -298,84 +529,173 @@ export default function Home() {
                     width={64}
                     height={64}
                     alt="Yellow Fish"
+                    loading="eager"
                     className="h-auto w-full"
                 />
             </div>
             <div
-                ref={statementRef}
-                className="pointer-events-none absolute inset-0 z-10 flex items-center justify-start px-8 text-left text-white sm:px-12 lg:px-16"
-                style={{ opacity: 0 }}
+                ref={scrollCueRef}
+                className="pointer-events-none fixed bottom-8 left-1/2 z-40 flex -translate-x-1/2 translate-y-3 flex-col items-center gap-3 opacity-0"
                 aria-hidden="true"
             >
-                {statementWords.map((word, index) => {
-                    const isLastWord = index === statementWords.length - 1;
-
-                    return (
-                        <div
-                            key={word}
-                            className="absolute overflow-hidden leading-none"
-                        >
-                            <div
-                                data-statement-word
-                                className="text-4xl font-bold uppercase leading-none sm:text-6xl lg:text-8xl"
-                            >
-                                {isLastWord
-                                    ? word
-                                          .split("")
-                                          .map((character, charIndex) => (
-                                              <span
-                                                  key={`${word}-${character}-${charIndex}`}
-                                                  data-statement-letter
-                                                  className="inline-block"
-                                              >
-                                                  {character === " "
-                                                      ? "\u00A0"
-                                                      : character}
-                                              </span>
-                                          ))
-                                    : word}
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-            <div
-                className="relative"
-                style={{ width: logoSize, height: logoSize }}
-            >
-                <div
-                    ref={lineRef}
-                    className="absolute left-0 top-1/2 z-10 h-screen w-px bg-background"
+                <span className="text-xs font-thin uppercase leading-none tracking-[0.42em] text-brand">
+                    SCROLL
+                </span>
+                <span
+                    ref={scrollArrowRef}
+                    className="block h-11 w-11 bg-brand"
                     style={{
-                        transform: "translateY(-50%)",
-                        transformOrigin: "bottom",
+                        mask: "url('/scroll-arrow.svg') center / contain no-repeat",
+                        WebkitMask:
+                            "url('/scroll-arrow.svg') center / contain no-repeat",
                     }}
                 />
+            </div>
+            <section
+                className="relative z-10 flex min-h-screen w-full items-center justify-center overflow-hidden"
+                aria-label="Yellow Fish home animation"
+            >
                 <div
-                    ref={revealRef}
-                    className="pointer-events-none absolute left-0 top-0 overflow-hidden"
+                    ref={statementRef}
+                    className="pointer-events-none absolute inset-0 z-10 flex items-center justify-start px-8 text-left text-white sm:px-12 lg:px-16"
+                    style={{ opacity: 0 }}
+                    aria-hidden="true"
+                >
+                    {statementWords.map((word, index) => {
+                        const isLastWord = index === statementWords.length - 1;
+
+                        return (
+                            <div
+                                key={word}
+                                className="absolute overflow-hidden leading-none"
+                            >
+                                <div
+                                    data-statement-word
+                                    className="text-4xl font-bold uppercase leading-none sm:text-6xl lg:text-8xl"
+                                >
+                                    {isLastWord
+                                        ? word
+                                              .split("")
+                                              .map((character, charIndex) => (
+                                                  <span
+                                                      key={`${word}-${character}-${charIndex}`}
+                                                      data-statement-letter
+                                                      className="inline-block"
+                                                  >
+                                                      {character === " "
+                                                          ? "\u00A0"
+                                                          : character}
+                                                  </span>
+                                              ))
+                                        : word}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+                <div
+                    className="relative"
                     style={{ width: logoSize, height: logoSize }}
                 >
                     <div
-                        ref={logoRef}
-                        className="pointer-events-none select-none"
+                        ref={lineRef}
+                        className="absolute left-0 top-1/2 z-10 h-screen w-px bg-background"
                         style={{
-                            transform: `translateX(-${logoSize}px) scale(${introLogoScale})`,
-                            transformOrigin: "center",
+                            transform: "translateY(-50%)",
+                            transformOrigin: "bottom",
                         }}
+                    />
+                    <div
+                        ref={revealRef}
+                        className="pointer-events-none absolute left-0 top-0 overflow-hidden"
+                        style={{ width: logoSize, height: logoSize }}
                     >
-                        <Image
-                            src="/yf-logo.svg"
-                            width={logoSize}
-                            height={logoSize}
-                            alt="Yellow Fish logo"
-                            draggable={false}
-                            className="select-none"
-                            style={{ width: logoSize, height: logoSize }}
-                        />
+                        <div
+                            ref={logoRef}
+                            className="pointer-events-none select-none"
+                            style={{
+                                transform: `translateX(-${logoSize}px) scale(${introLogoScale})`,
+                                transformOrigin: "center",
+                            }}
+                        >
+                            <Image
+                                src="/yf-logo.svg"
+                                width={logoSize}
+                                height={logoSize}
+                                alt="Yellow Fish logo"
+                                draggable={false}
+                                className="select-none"
+                                style={{ width: logoSize, height: logoSize }}
+                            />
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
+            <section
+                ref={introSectionRef}
+                className="relative z-10 flex min-h-screen w-full items-center px-6 py-28 sm:px-10 lg:px-16"
+                aria-label="Yellow Fish introduction"
+            >
+                <div ref={introContentRef} className="max-w-[1180px]">
+                    <h1
+                        ref={introHeadlineRef}
+                        className="text-5xl font-bold leading-[0.95] text-brand sm:text-7xl lg:text-8xl"
+                    >
+                        {introHeadline.split(" ").map((word, index) => (
+                            <span
+                                key={`${word}-${index}`}
+                                className="mr-[0.2em] inline-block overflow-hidden pb-[0.08em]"
+                            >
+                                <span data-intro-word className="inline-block">
+                                    {word}
+                                </span>
+                            </span>
+                        ))}
+                    </h1>
+                    <p
+                        ref={introBodyRef}
+                        className="mt-10 max-w-3xl text-xl font-light leading-relaxed text-white sm:text-2xl"
+                    >
+                        {introBody}
+                    </p>
+                </div>
+                {caseStudies.map((caseStudy) => (
+                    <div
+                        key={caseStudy.title}
+                        data-case-study
+                        className={`absolute top-1/2 z-10 flex items-center gap-10 opacity-0 sm:gap-12 lg:gap-14 ${
+                            caseStudy.side === "right"
+                                ? "right-6 flex-row-reverse sm:right-10 lg:right-16"
+                                : "left-6 sm:left-10 lg:left-16"
+                        }`}
+                    >
+                        <div
+                            data-case-media
+                            className="w-[37vw] max-w-[408px] shrink-0"
+                        >
+                            <Image
+                                src={caseStudy.image}
+                                width={1200}
+                                height={800}
+                                alt=""
+                                loading={caseStudy.loading}
+                                className="h-auto w-full rounded-md object-cover"
+                            />
+                        </div>
+                        <div
+                            data-case-text
+                            className="max-w-[520px] min-w-[220px] opacity-0 text-white"
+                        >
+                            <h2 className="text-4xl font-bold leading-none sm:text-5xl lg:text-6xl">
+                                {caseStudy.title}
+                            </h2>
+                            <p className="mt-4 text-xl font-light leading-tight sm:text-2xl">
+                                {caseStudy.body}
+                            </p>
+                        </div>
+                    </div>
+                ))}
+            </section>
         </main>
     );
 }
