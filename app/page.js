@@ -63,6 +63,9 @@ export default function Home() {
     const lightRaysRef = useRef(null);
     const bubbleLayerRef = useRef(null);
     const currysLogoRef = useRef(null);
+    const currysHeadingRef = useRef(null);
+    const currysChallengeRef = useRef(null);
+    const currysSolutionRef = useRef(null);
     const navRef = useRef(null);
     const topLogoRef = useRef(null);
     const wordmarkRef = useRef(null);
@@ -124,7 +127,7 @@ export default function Home() {
             .toArray("[data-bubble-float]", bubbleLayerRef.current)
             .map((bubble, index) =>
                 gsap.to(bubble, {
-                    y: index % 2 === 0 ? -18 : 18,
+                    y: index % 2 === 0 ? -50 : 50,
                     rotation: index % 2 === 0 ? 2.5 : -2.5,
                     duration: 3.8 + index * 0.45,
                     ease: "sine.inOut",
@@ -139,8 +142,7 @@ export default function Home() {
             const yellowRestBounds =
                 yellowRestRef.current.getBoundingClientRect();
             const fishBounds = fishInitialRef.current.getBoundingClientRect();
-            const fishRestBounds =
-                fishRestRef.current.getBoundingClientRect();
+            const fishRestBounds = fishRestRef.current.getBoundingClientRect();
             const dotBounds = wordmarkDotRef.current.getBoundingClientRect();
             const targetPairLeft =
                 wordmarkBounds.left +
@@ -160,8 +162,7 @@ export default function Home() {
                 fishWordX:
                     targetPairLeft + yellowBounds.width - fishBounds.left,
                 dotX:
-                    targetPairCenterX -
-                    (dotBounds.left + dotBounds.width / 2),
+                    targetPairCenterX - (dotBounds.left + dotBounds.width / 2),
                 dotY:
                     targetPairCenterY -
                     (dotBounds.top + dotBounds.height / 2) -
@@ -186,7 +187,7 @@ export default function Home() {
             scrollTrigger: {
                 trigger: introSectionRef.current,
                 start: "top top",
-                end: "+=1380%",
+                end: "+=1620%",
                 scrub: 1,
                 pin: true,
                 anticipatePin: 1,
@@ -505,7 +506,63 @@ export default function Home() {
                         duration: 1.8,
                         ease: "sine.inOut",
                     },
-                    `${enterLabel}-exit+=3.35`,
+                    `${enterLabel}-exit+=1.45`,
+                );
+                introScrollTimeline.fromTo(
+                    currysHeadingRef.current,
+                    {
+                        opacity: 0,
+                        scale: 0.88,
+                        xPercent: -50,
+                        y: 18,
+                    },
+                    {
+                        opacity: 1,
+                        scale: 1,
+                        xPercent: -50,
+                        y: 0,
+                        duration: 1.8,
+                        ease: "sine.inOut",
+                    },
+                    `${enterLabel}-exit+=1.45`,
+                );
+                introScrollTimeline.to(
+                    currysHeadingRef.current,
+                    {
+                        y: -18,
+                        opacity: 0,
+                        duration: 0.95,
+                        ease: "power2.inOut",
+                    },
+                    `${enterLabel}-exit+=4.65`,
+                );
+                introScrollTimeline.fromTo(
+                    currysChallengeRef.current,
+                    {
+                        x: -34,
+                        opacity: 0,
+                    },
+                    {
+                        x: 0,
+                        opacity: 1,
+                        duration: 1.15,
+                        ease: "power3.out",
+                    },
+                    `${enterLabel}-exit+=5.7`,
+                );
+                introScrollTimeline.fromTo(
+                    currysSolutionRef.current,
+                    {
+                        x: 34,
+                        opacity: 0,
+                    },
+                    {
+                        x: 0,
+                        opacity: 1,
+                        duration: 1.15,
+                        ease: "power3.out",
+                    },
+                    `${enterLabel}-exit+=7.05`,
                 );
                 bubbleElements.forEach((bubble, bubbleIndex) => {
                     const bubbleItem = bubbleItems[bubbleIndex];
@@ -777,7 +834,10 @@ export default function Home() {
             </div>
             <div
                 ref={currysLogoRef}
-                className="pointer-events-none fixed left-1/2 top-1/2 z-[2] w-[clamp(11rem,22vw,21rem)] opacity-0"
+                className="pointer-events-none fixed left-1/2 top-1/2 z-[3] w-[clamp(10rem,19vw,19rem)] opacity-0"
+                style={{
+                    transform: "translate(-50%, -50%)",
+                }}
                 aria-hidden="true"
             >
                 <Image
@@ -790,6 +850,58 @@ export default function Home() {
                     className="h-auto w-full select-none"
                 />
             </div>
+            <h2
+                ref={currysHeadingRef}
+                className="pointer-events-none fixed left-1/2 top-[18vh] z-[3] w-[min(82vw,52rem)] text-center text-[clamp(2.15rem,5.2vw,5.8rem)] font-bold uppercase leading-[0.95] text-[#4c12a1] opacity-0"
+                style={{
+                    transform: "translate(-50%, 0)",
+                }}
+            >
+                CURRYS BE AMAZING
+            </h2>
+            <div
+                ref={currysChallengeRef}
+                className="pointer-events-none fixed left-10 top-[21vh] z-[3] max-w-[min(30vw,27rem)] text-[#4c12a1] opacity-0 sm:left-14 lg:left-24"
+                aria-hidden="true"
+            >
+                <h3 className="text-[clamp(1.45rem,2.5vw,2.75rem)] font-bold uppercase leading-none">
+                    THE CHALLENGE
+                </h3>
+                <p className="mt-5 text-[clamp(0.9rem,1.08vw,1.14rem)] font-normal leading-[1.45] text-[#2f155a]">
+                    To create a digital rewards and recognition brand experience
+                    for retail colleagues across the entire Currys portfolio,
+                    integrating key campaigns, sales training programmes and
+                    supplier incentives into one central hub. An initiative that
+                    would motivate and drive colleague engagement digitally,
+                    ultimately translating into increased sales on the shop
+                    floor.
+                </p>
+            </div>
+            <div
+                ref={currysSolutionRef}
+                className="pointer-events-none fixed right-10 top-[48vh] z-[3] max-w-[min(30vw,27rem)] text-right text-[#4c12a1] opacity-0 sm:right-14 lg:right-24"
+                aria-hidden="true"
+            >
+                <h3 className="text-[clamp(1.45rem,2.5vw,2.75rem)] font-bold uppercase leading-none">
+                    THE SOLUTION
+                </h3>
+                <p className="mt-5 text-[clamp(0.84rem,1vw,1.06rem)] font-normal leading-[1.38] text-[#2f155a]">
+                    A bespoke and unique web portal for colleagues, called
+                    BeAmazing. This constantly evolving digital platform houses
+                    unique systems to increase engagement in the Currys brand
+                    and their work, whilst providing useful data to the business
+                    on incentivising the workforce.
+                </p>
+                <p className="mt-4 text-[clamp(0.84rem,1vw,1.06rem)] font-normal leading-[1.38] text-[#2f155a]">
+                    Features include personal and store performance and reward
+                    tracking, increasing competition and gamification against
+                    peers. Popular engagement features include instant-win
+                    competitions, ‘test your knowledge’ quizzes and supplier
+                    competitions, which are all integrated into the portal and
+                    tracked. Live HR data, including customer feedback is also
+                    accessed via this portal and utilised to reward colleagues.
+                </p>
+            </div>
             <nav
                 ref={navRef}
                 className="pointer-events-auto fixed top-8 right-8 z-50 flex flex-col items-end gap-1 text-right text-brand"
@@ -801,7 +913,7 @@ export default function Home() {
                         key={item.href}
                         href={item.href}
                         data-nav-item
-                        className="text-2xl font-thin uppercase leading-none tracking-[-0.04em] transition-[letter-spacing,color,opacity] duration-300 ease-out hover:tracking-[0.03em] hover:text-white hover:opacity-70"
+                        className="text-2xl font-light uppercase leading-none tracking-[-0.04em] transition-[letter-spacing,color,opacity] duration-300 ease-out hover:tracking-[0.03em] hover:text-white hover:opacity-70"
                         aria-label={item.label}
                     >
                         <span aria-hidden="true">
@@ -1026,7 +1138,7 @@ export default function Home() {
                                 height={800}
                                 alt=""
                                 loading={caseStudy.loading}
-                                className="h-auto w-full rounded-md object-cover"
+                                className="h-auto w-full object-cover"
                             />
                         </div>
                         <div
